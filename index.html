@@ -285,12 +285,12 @@
     font-weight: 700;
   }
 
-  /* Half holiday: light pink with red ring, distinct from full holiday */
+  /* Half holiday: diagonal two-color (red / light pink), distinct from full holiday */
   .half .day-number {
-    background: #fee2e2;
-    color: var(--primary-red);
-    font-weight: 700;
-    box-shadow: inset 0 0 0 2px var(--primary-red);
+    background: linear-gradient(135deg, #f87171 50%, #fee2e2 50%);
+    color: #7f1d1d;
+    font-weight: 800;
+    box-shadow: inset 0 0 0 1.5px var(--primary-red);
   }
 
   .restricted .day-number {
@@ -451,7 +451,7 @@
 
 
 // STEP 2: INCREMENT THIS TO MATCH SW.JS (e.g., v2.0 -> v2.1)
-const APP_VERSION = '2026.12.15.v2228'; 
+const APP_VERSION = '2026.12.15.v2229'; 
 
 
 
