@@ -270,7 +270,7 @@
   }
 
   /* --- DATE STYLES --- */
-  .holiday .day-number,
+  /* Sunday and 2nd/4th Saturday: light pink */
   .sunday .day-number,
   .sat-special .day-number {
     background: #fee2e2;
@@ -278,12 +278,19 @@
     font-weight: 700;
   }
 
-  /* Half holiday: diagonal split so it differs from a full holiday */
+  /* Holiday: solid red (placed after Sunday/Saturday so it wins) */
+  .holiday .day-number {
+    background: var(--primary-red);
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  /* Half holiday: light pink with red ring, distinct from full holiday */
   .half .day-number {
-    background: linear-gradient(135deg, #fecaca 50%, #ffffff 50%);
+    background: #fee2e2;
     color: var(--primary-red);
     font-weight: 700;
-    box-shadow: inset 0 0 0 1.5px var(--primary-red);
+    box-shadow: inset 0 0 0 2px var(--primary-red);
   }
 
   .restricted .day-number {
@@ -399,9 +406,6 @@
   <div class="legend">
     <div class="legend-row"><span class="swatch-red"></span><span>Holiday</span></div>
     <div class="legend-row"><span class="swatch-blue"></span><span>Restricted Holiday</span></div>
-    <div class="legend-row"><span class="swatch-pink"></span><span>Sunday / 2nd &amp; 4th Sat</span></div>
-    <div class="legend-row"><span class="swatch-half"></span><span>Half Holiday (1 PM)</span></div>
-    <div class="legend-row"><span class="swatch-today"></span><span>Today</span></div>
   </div>
 
   <div class="calendar-wrapper">
@@ -447,7 +451,7 @@
 
 
 // STEP 2: INCREMENT THIS TO MATCH SW.JS (e.g., v2.0 -> v2.1)
-const APP_VERSION = '2026.12.15.v2227'; 
+const APP_VERSION = '2026.12.15.v2228'; 
 
 
 
