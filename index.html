@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Japi</title>
 
 <link rel="manifest" href="manifest.json">
@@ -124,8 +124,8 @@
   .legend {
     flex-shrink: 0;
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px 14px;
     margin: 12px 0;
     font-size: 11px;
     color: var(--text-muted);
@@ -138,11 +138,14 @@
   .legend-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
   
   .swatch-red { width: 12px; height: 12px; border-radius: 3px; background: var(--primary-red); }
   .swatch-blue { width: 12px; height: 12px; border-radius: 3px; background: var(--restricted-blue); }
+  .swatch-pink { width: 12px; height: 12px; border-radius: 3px; background: #fee2e2; border: 1px solid #fca5a5; box-sizing: border-box; }
+  .swatch-half { width: 12px; height: 12px; border-radius: 3px; background: linear-gradient(135deg, #fecaca 50%, #ffffff 50%); border: 1px solid var(--primary-red); box-sizing: border-box; }
+  .swatch-today { width: 12px; height: 12px; border-radius: 50%; background: var(--primary-blue); }
 
   /* --- CALENDAR GRID --- */
   .calendar-wrapper {
@@ -275,9 +278,28 @@
     font-weight: 700;
   }
 
+  /* Half holiday: diagonal split so it differs from a full holiday */
+  .half .day-number {
+    background: linear-gradient(135deg, #fecaca 50%, #ffffff 50%);
+    color: var(--primary-red);
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1.5px var(--primary-red);
+  }
+
   .restricted .day-number {
     color: var(--restricted-blue);
     font-weight: 800;
+  }
+
+  /* Small dot for date-specific notes (e.g. bank closure) */
+  .bank-note::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--text-muted);
   }
 
   .today .day-number {
@@ -369,18 +391,17 @@
     </div>
 
     <div class="nav-group">
-      <button class="nav-btn" id="prevBtn">&#8592;</button>
-      <button class="nav-btn" id="nextBtn">&#8594;</button>
+      <button class="nav-btn" id="prevBtn" aria-label="Previous month">&#8592;</button>
+      <button class="nav-btn" id="nextBtn" aria-label="Next month">&#8594;</button>
     </div>
   </header>
 
   <div class="legend">
-    <div class="legend-row">
-      <span class="swatch-red"></span>
-      <span>Holiday</span>
-      <span class="swatch-blue"></span>
-      <span>Restricted Holiday</span>
-    </div>
+    <div class="legend-row"><span class="swatch-red"></span><span>Holiday</span></div>
+    <div class="legend-row"><span class="swatch-blue"></span><span>Restricted Holiday</span></div>
+    <div class="legend-row"><span class="swatch-pink"></span><span>Sunday / 2nd &amp; 4th Sat</span></div>
+    <div class="legend-row"><span class="swatch-half"></span><span>Half Holiday (1 PM)</span></div>
+    <div class="legend-row"><span class="swatch-today"></span><span>Today</span></div>
   </div>
 
   <div class="calendar-wrapper">
@@ -426,7 +447,7 @@
 
 
 // STEP 2: INCREMENT THIS TO MATCH SW.JS (e.g., v2.0 -> v2.1)
-const APP_VERSION = '2025.11.30.v0736'; 
+const APP_VERSION = '2026.12.15.v2227'; 
 
 
 
@@ -550,7 +571,9 @@ const MONTH_NAMES = [
   "July", "August", "September", "October", "November", "December"
 ];
 
-// 2025 Full Holidays
+// =========================================================================
+// 2025 HOLIDAYS
+// =========================================================================
 const HOLIDAYS_2025 = {
  "1-14": "Magh Bihu and Tusu Puja", "1-15": "Magh Bihu and Tusu Puja", "1-23": "Netaji's Birth Day", "1-26": "Republic Day",
  "1-28": "Gwther Bathow San", "1-31": "Me-Dam-Me-Phi", "2-12": "Bir Chilarai Divas", "3-14": "Dol Jatra",
@@ -564,7 +587,9 @@ const HOLIDAYS_2025 = {
  "12-2": "Asom Divas (Su-Ka-Pha Divas)", "12-25": "Christmas Day"
 };
 
-// 2026 Full Holidays
+// =========================================================================
+// 2026 HOLIDAYS
+// =========================================================================
 const HOLIDAYS_2026 = {
  "1-14":"Magh Bihu and Tusu Puja", "1-15":"Magh Bihu and Tusu Puja", "1-23":"Netaji's Birth Day", "1-26":"Republic Day",
  "1-27":"Gwthar Bathou San", "1-31":"Me-Dam-Me-Phi", "2-1":"Bir Chilaray Divas", "3-3":"Dol Jatra", "3-21":"Id-Ul-Fitr",
@@ -577,7 +602,6 @@ const HOLIDAYS_2026 = {
  "12-2":"Asom Divas (Su-Ka-Pha Divas)", "12-25":"Christmas Day"
 };
 
-// --- RESTRICTED HOLIDAYS 2026 ---
 const RESTRICTED_HOLIDAYS_2026 = {
  "1-1": "New Year Day", "1-5": "Rongker Karkli", "1-13": "Uruka of Magh Bihu", "1-17": "Silpi Divas",
  "1-27": "Busu Dima Festival", "2-4": "Shab-E-Barat", "2-15": "Sivaratri", "2-17": "Karbi-Dehal-Kachir Dom",
@@ -592,8 +616,70 @@ const RESTRICTED_HOLIDAYS_2026 = {
  "12-10": "Martyr's Day", "12-19": "Death Anniversary of Shree Shree Aniruddhadev", "12-22": "Gaan Ngai", "12-24": "Christmas Eve"
 };
 
-let viewDate = new Date(); 
+// =========================================================================
+// 2027 HOLIDAYS
+// =========================================================================
+const HOLIDAYS_2027 = {
+ "1-15": "Magh Bihu & Tusu Puja", "1-16": "Magh Bihu & Tusu Puja", "1-23": "Netaji's Birthday",
+ "1-26": "Republic Day / Gwthar Bathou San", "1-31": "Me-Dam-Me-Phi", "2-17": "Ali Aye Ligang",
+ "2-20": "Bir Chilaray Divas", "3-10": "Id-Ul-Fitr", "3-22": "Dol Jatra", "3-26": "Good Friday",
+ "4-14": "Bohag Bihu", "4-15": "Bohag Bihu", "4-16": "Bohag Bihu", "4-21": "Sati Sadhani Divas",
+ "5-1": "May Day", "5-7": "Tithi of Damodar Deva", "5-17": "Id-ul-Zuha", "5-20": "Buddha Purnima",
+ "5-21": "Janmotsav of Sri Sri Madhabdeva", "8-15": "Independence Day",
+ "8-22": "Tirubhav Tithi of Sri Sri Madhabdeva", "8-25": "Janmastomi",
+ "9-2": "Tirubhav Tithi of Srimanta Sankardeva", "9-11": "Karam Puja",
+ "10-2": "Birthday of Mahatma Gandhi", "10-7": "Durga Puja", "10-8": "Durga Puja", "10-9": "Durga Puja",
+ "10-10": "Vijoya Dashomi / Janmotsav of Sri Sri Sankardeva",
+ "10-15": "Half Holiday at 1:00 PM: Lakshmi Puja", "10-18": "Kati Bihu",
+ "10-28": "Kali Puja & Diwali", "10-31": "Bhatri Dwitiya", "11-4": "Chhath Puja",
+ "11-14": "Guru Nanak's Birthday", "11-24": "Lachit Divas",
+ "12-2": "Asom Divas (Su-Ka-Pha Divas)", "12-25": "Christmas Day"
+};
+
+const RESTRICTED_HOLIDAYS_2027 = {
+ "1-1": "New Year's Day", "1-5": "Rongker Karkli", "1-14": "Uruka of Magh Bihu", "1-17": "Silpi Divas",
+ "1-24": "Shab-E-Barat", "1-27": "Busu Dima Festival", "2-16": "Karbi-Dehal-Kachir Dom",
+ "3-6": "Sivaratri", "3-7": "Lailatur Qadar", "3-13": "Baha Parab", "3-15": "Khring Khring Baithow Puja",
+ "3-24": "Tora Chira Bihu", "3-27": "Easter Saturday", "4-18": "Birthday of Gurudev Kalicharan Brahma",
+ "4-19": "Mahabir Jayanti", "4-21": "Deuri Bihu", "4-22": "Moran Bihu", "5-11": "Tithi of Gopal Dev",
+ "5-20": "Sati Radhika Utsav / Baikhowa Festival", "5-24": "Motak Roja Swargadeo Sarbananda Singha Divas",
+ "6-4": "Tithi of Hari Dev", "6-11": "Birthday of Sri Sri Krishnaguru",
+ "6-20": "Death Anniversary of Bishnu Prasad Rabha", "6-30": "Hul Divas", "7-5": "Rath Yatra",
+ "7-13": "Birthday of Nepali Poet Bhanu Bhakta Acharya", "8-13": "Death Anniversary of Bir Tikendrajit",
+ "8-15": "Fateha-e-Dwaz-Daham", "9-5": "Nau Khai Festival", "9-16": "Birthday of Sri Sri Thakur Anukul Chandra",
+ "10-31": "Abhirbhab Tithi of Sri Sri Bhubaneswar Sadhu Thakur / Langkhon Festival",
+ "11-1": "Kuki Chavang Kut", "11-7": "Wangala Festival", "11-19": "Bir Raghav Moran Divas",
+ "11-24": "Death Anniversary of Guru Teg Bahadur", "12-5": "Sikpui Ruoi (Harvest Festival of Hmar community)",
+ "12-10": "Martyr's Day", "12-12": "Gaan Ngai", "12-24": "Christmas Eve"
+};
+
+// Bank-only notes (not office holidays) - shown as a small dot and in the popup
+const BANK_NOTES_2027 = {
+ "4-1": "Annual Closing of Bank Accounts. No public transaction in Nationalized Banks. This is not an office holiday."
+};
+
+// =========================================================================
+// ADD FUTURE YEARS ABOVE THIS LINE (e.g., HOLIDAYS_2028, RESTRICTED_HOLIDAYS_2028)
+// AND REGISTER THEM IN THE MAPS BELOW
+// =========================================================================
+const HOLIDAYS_BY_YEAR = {
+  2025: HOLIDAYS_2025,
+  2026: HOLIDAYS_2026,
+  2027: HOLIDAYS_2027
+};
+
+const RESTRICTED_HOLIDAYS_BY_YEAR = {
+  2026: RESTRICTED_HOLIDAYS_2026,
+  2027: RESTRICTED_HOLIDAYS_2027
+};
+
+const BANK_NOTES_BY_YEAR = {
+  2027: BANK_NOTES_2027
+};
+
+// Day 1 of the month, so month navigation never overflows (e.g. Jan 31 -> Feb)
 const realToday = new Date();
+let viewDate = new Date(realToday.getFullYear(), realToday.getMonth(), 1);
 
 const calendarEl = document.getElementById("calendar");
 const displayEl = document.getElementById("currentDisplay");
@@ -628,8 +714,12 @@ function showModal(msg){
 }
 
 function changeMonth(delta){
-  viewDate.setMonth(viewDate.getMonth() + delta);
+  viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + delta, 1);
   renderCalendar();
+}
+
+function isHalfHoliday(name){
+  return !!name && name.indexOf("Half Holiday") === 0;
 }
 
 function renderCalendar(){
@@ -654,8 +744,9 @@ function renderCalendar(){
   const secondSat = saturdays[1];
   const fourthSat = saturdays[3];
 
-  let currentHolidayList = (y === 2025) ? HOLIDAYS_2025 : (y === 2026 ? HOLIDAYS_2026 : {});
-  let currentRestrictedList = (y === 2026) ? RESTRICTED_HOLIDAYS_2026 : {};
+  const currentHolidayList = HOLIDAYS_BY_YEAR[y] || {};
+  const currentRestrictedList = RESTRICTED_HOLIDAYS_BY_YEAR[y] || {};
+  const currentBankNotes = BANK_NOTES_BY_YEAR[y] || {};
 
   for(let d=1; d<=last.getDate(); d++){
     const dt = new Date(y,m,d);
@@ -664,17 +755,23 @@ function renderCalendar(){
 
     let classes = [];
     
-    let holidayName = currentHolidayList[key];
-    let isHoliday = !!holidayName;
+    const holidayName = currentHolidayList[key];
+    const isHoliday = !!holidayName;
+    const isHalf = isHalfHoliday(holidayName);
 
-    let restrictedName = currentRestrictedList[key];
-    let isRestricted = !!restrictedName;
+    const restrictedName = currentRestrictedList[key];
+    const isRestricted = !!restrictedName;
 
-    if(isHoliday) classes.push("holiday");
+    const bankNote = currentBankNotes[key];
+
+    if(isHalf) classes.push("half");
+    else if(isHoliday) classes.push("holiday");
     else if(isRestricted) classes.push("restricted"); 
     
     if(dow === 0) classes.push("sunday");
     if(dow === 6 && (d === secondSat || d === fourthSat)) classes.push("sat-special");
+
+    if(bankNote) classes.push("bank-note");
 
     if(y === realToday.getFullYear() && m === realToday.getMonth() && d === realToday.getDate()) {
         classes.push("today");
@@ -685,6 +782,7 @@ function renderCalendar(){
         year:y, month:m, day:d, dateObj:dt, key,
         isHoliday, holidayName,
         isRestricted, restrictedName,
+        bankNote,
         secondSat, fourthSat
       }, false, classes)
     );
@@ -710,25 +808,31 @@ function handleDateClick(info){
   const dow = info.dateObj.getDay();
   let msg = "";
 
-  if(info.isHoliday){
-    msg = info.holidayName;
-    if(dow === 0) msg += " (Sunday)";
-    else if(dow === 6){
-      if(info.day === info.secondSat) msg += " (Second Saturday)";
-      else if(info.day === info.fourthSat) msg += " (Fourth Saturday)";
+  function dayTag(){
+    if(dow === 0) return " (Sunday)";
+    if(dow === 6){
+      if(info.day === info.secondSat) return " (Second Saturday)";
+      if(info.day === info.fourthSat) return " (Fourth Saturday)";
     }
-    showModal(msg);
+    return "";
+  }
+
+  function bankTag(){
+    return info.bankNote ? "<br><br><em>Bank note: " + info.bankNote + "</em>" : "";
+  }
+
+  if(info.isHoliday){
+    showModal(info.holidayName + dayTag() + bankTag());
     return;
   }
 
   if(info.isRestricted){
-    msg = "Restricted Holiday: " + info.restrictedName;
-    if(dow === 0) msg += " (Sunday)";
-    else if(dow === 6){
-      if(info.day === info.secondSat) msg += " (Second Saturday)";
-      else if(info.day === info.fourthSat) msg += " (Fourth Saturday)";
-    }
-    showModal(msg);
+    showModal("Restricted Holiday: " + info.restrictedName + dayTag() + bankTag());
+    return;
+  }
+
+  if(info.bankNote){
+    showModal("<strong>" + info.day + " " + MONTH_NAMES[info.dateObj.getMonth()] + " " + info.dateObj.getFullYear() + "</strong><br><br>" + info.bankNote);
     return;
   }
 
