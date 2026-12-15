@@ -1,5 +1,5 @@
-// CHANGE THIS TO v1.3
-const CACHE_NAME = 'japi-2025.11.30.v0736'; 
+// CHANGE THIS TO MATCH APP_VERSION IN index.html
+const CACHE_NAME = 'japi-2026.12.15.v2227'; 
 
 const ASSETS = [
   './index.html',
